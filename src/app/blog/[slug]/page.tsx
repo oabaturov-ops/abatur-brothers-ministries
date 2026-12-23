@@ -13,11 +13,14 @@ export default function BlogPostPage() {
   const slug = params.slug as string;
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
+  const [preview, setPreview] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
     setLoading(true);
-    fetchPostBySlug(slug).then((p) => {
+    const previewId = new URLSearchParams(window.location.search).get("preview") || undefined;
+    setPreview(Boolean(previewId));
+    fetchPostBySlug(slug, previewId).then((p) => {
       setPost(p);
       setLoading(false);
     });
@@ -51,6 +54,11 @@ export default function BlogPostPage() {
   return (
     <div style={{ backgroundColor: "#0a0a0a", color: "#fff", minHeight: "100vh", paddingTop: 80 }}>
       <div style={{ maxWidth: 700, margin: "0 auto", padding: "40px 20px" }}>
+        {preview && (
+          <div style={{ marginBottom: 20, padding: "10px 14px", borderRadius: 10, background: "#d4af3715", border: "1px solid #d4af3744", color: "#d4af37", fontSize: 14 }}>
+            Предпросмотр черновика — статья ещё не опубликована и видна только по этой ссылке.
+          </div>
+        )}
         {/* Back button */}
         <Link href="/blog" style={{
           color: "#d4af37", textDecoration: "none", fontSize: 14,

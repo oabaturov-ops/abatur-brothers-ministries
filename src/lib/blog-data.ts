@@ -46,13 +46,13 @@ export async function fetchPosts(): Promise<BlogPostList[]> {
 }
 
 // Одна статья по адресу (для страницы /blog/[slug])
-export async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
-  const { data, error } = await supabase
+export async function fetchPostBySlug(slug: string, previewId?: string): Promise<BlogPost | null> {
+  let query = supabase
     .from('articles')
     .select('slug, title_ru, title_en, excerpt_ru, excerpt_en, content_ru, content_en, category_ru, category_en, read_time, created_at')
-    .eq('published', true)
     .eq('slug', slug)
-    .maybeSingle()
+  query = previewId ? query.eq('id', previewId) : query.eq('published', true)
+  const { data, error } = await query.maybeSingle()
 
   if (error) {
     console.error('fetchPostBySlug error:', error)
