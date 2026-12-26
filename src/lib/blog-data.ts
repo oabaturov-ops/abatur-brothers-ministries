@@ -20,7 +20,7 @@ export interface BlogPost extends BlogPostList {
 // Все опубликованные статьи (для списка блога)
 export async function fetchPosts(): Promise<BlogPostList[]> {
   try {
-    const res = await fetch(`${API_BASE}/api/public/articles`, { cache: "no-store" });
+    const res = await fetch(`${API_BASE}/admin/api/public/articles`, { cache: "no-store" });
     if (!res.ok) {
       console.error("fetchPosts:", res.status);
       return [];
@@ -35,7 +35,7 @@ export async function fetchPosts(): Promise<BlogPostList[]> {
 // Одна статья по адресу (для страницы /blog/[slug]); previewId открывает черновик
 export async function fetchPostBySlug(slug: string, previewId?: string): Promise<BlogPost | null> {
   try {
-    const url = new URL(`${API_BASE}/api/public/articles/${encodeURIComponent(slug)}`);
+    const url = new URL(`${API_BASE}/admin/api/public/articles/${encodeURIComponent(slug)}`);
     if (previewId) url.searchParams.set("preview", previewId);
     const res = await fetch(url.toString(), { cache: "no-store" });
     if (!res.ok) return null;
