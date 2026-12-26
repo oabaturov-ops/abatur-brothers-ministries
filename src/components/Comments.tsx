@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/lib/LanguageContext";
 
 interface Comment {
@@ -26,15 +25,13 @@ export default function Comments({ slug }: { slug: string }) {
 
   const fetchComments = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("comments")
-      .select("*")
-      .eq("slug", slug)
-      .order("created_at", { ascending: true });
-
-    if (!error && data) {
-      setComments(data);
-    }
+    try {
+      const res = await fetch("/admin/api/public/comments?slug=" + encodeURIComponent(slug), { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) setComments(data);
+      }
+    } catch { /* ignore */ }
     setLoading(false);
   };
 
@@ -42,15 +39,18 @@ export default function Comments({ slug }: { slug: string }) {
     if (!name.trim() || !text.trim() || sending) return;
     setSending(true);
 
-    const { error } = await supabase
-      .from("comments")
-      .insert([{ slug, name: name.trim(), text: text.trim() }]);
-
-    if (!error) {
-      setName("");
-      setText("");
-      fetchComments();
-    }
+    try {
+      const res = await fetch("/admin/api/public/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, name: name.trim(), text: text.trim() }),
+      });
+      if (res.ok) {
+        setName("");
+        setText("");
+        fetchComments();
+      }
+    } catch { /* ignore */ }
     setSending(false);
   };
 

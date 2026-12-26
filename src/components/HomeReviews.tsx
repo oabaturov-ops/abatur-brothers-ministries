@@ -3,9 +3,6 @@
 import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
 
-const SUPABASE_URL = "https://yzreudrlcapyolwsqgaq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_0id05fbNZIpqbOhbCzS1-A_zzovDpsQ";
-
 type Review = {
   id: number;
   name: string;
@@ -22,15 +19,7 @@ export default function HomeReviews() {
 
   const loadReviews = useCallback(async () => {
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/comments?slug=eq.home&order=created_at.desc&limit=30`,
-        {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-          },
-        }
-      );
+      const res = await fetch("/admin/api/public/comments?slug=home&order=desc&limit=30", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setReviews(Array.isArray(data) ? data : []);
@@ -49,19 +38,10 @@ export default function HomeReviews() {
     if (!name.trim() || !text.trim() || status === "sending") return;
     setStatus("sending");
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/comments`, {
+      const res = await fetch("/admin/api/public/comments", {
         method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify({
-          slug: "home",
-          name: name.trim(),
-          text: text.trim(),
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: "home", name: name.trim(), text: text.trim() }),
       });
       if (!res.ok) throw new Error("insert failed");
       setName("");
